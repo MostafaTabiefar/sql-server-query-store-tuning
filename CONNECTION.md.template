@@ -1,0 +1,29 @@
+# Local SQL Server environment
+
+Copy this file to `CONNECTION.local.md` and fill in the values locally. The copy is ignored by git. Do not put passwords, tokens or business data here.
+
+| Setting | Value |
+|---|---|
+| Server / instance | `<SERVER>` |
+| Database | `<DATABASE>` |
+| SQL Server version / compatibility level | `<VERSION / LEVEL>` |
+| Authentication | Windows integrated (`-E`) |
+| Environment | `<production / test / development>` |
+| Intended object or schema | `<SCHEMA.OBJECT or SCHEMA.%>` |
+| Local timezone | `Asia/Tehran` |
+| Offset for the measurement date | `<for example +03:30>` |
+| Busy ETL window to avoid for validation | `<WINDOW>` |
+| Allowed source read scope | `<SCOPE>` |
+| Scratch database for work tables (if any) | `<SCRATCH DB or none>` |
+
+This file supplies connection context; it does not grant deployment or persistent-write authorization. Record those instructions in the active conversation for the specific action.
+
+Example read-only diagnostic command after replacing the placeholders, from the repository root:
+
+```powershell
+sqlcmd -S '<SERVER>' -d '<DATABASE>' -E -C -b -W -s '|' -f 65001 -t 300 -v ObjectLike='etl.%' Days=14 -i tools\qs_top_procs.sql
+```
+
+Add `-f 65001` for non-ASCII text. If the hostname fails with "Cannot generate SSPI context" (a Kerberos SPN problem), connecting by IP address uses NTLM instead; confirm with the server owner that this is acceptable.
+
+If integrated authentication fails for any other reason, report the error and verify the intended environment with its owner. Do not switch authentication or change server settings automatically.

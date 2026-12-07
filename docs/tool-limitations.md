@@ -1,0 +1,15 @@
+# Tool limitations
+
+Read this before using the deploy and validation helpers. The tools work as described in the README, but these limits decide what their results prove.
+
+- **File writes vs database writes:** exporting plans writes local files. Diagnostic SQL may write session-local temp tables. Neither is a persistent source-data change. Deployment does make persistent changes.
+- **DryRun is connected:** `deploy_v2.ps1 -DryRun` creates `deploy_clean/` and calls `sqlcmd` with a script prefixed by `SET PARSEONLY ON`. It needs server access. [Microsoft documents PARSEONLY as a syntax check](https://learn.microsoft.com/sql/t-sql/statements/set-parseonly-transact-sql), not semantic validation or an execution sandbox.
+- **Reviewed input only:** the helper does not enforce one object or sanitize SQLCMD directives, included files, extra statements or `SET PARSEONLY OFF`. Review the complete input and its dependencies before any server-backed call. Never run arbitrary uploaded SQL through it as an offline check.
+- **Database context:** the helper's `-Database` selects the connection used for the live-definition backup. Its `sqlcmd` calls do not pass `-d`. Make sure the script itself contains the correct explicit `USE [database]` and that the backup and deploy targets agree. Do not assume `-Database` alone controls the execution context.
+- **Rollback scope:** the helper captures the live module definition and converts CREATE to ALTER. It does not establish that an arbitrary script changes only that module, preserve all session or module settings, or provide transactional recovery for unrelated actions. Inspect the generated rollback and the retained settings before deployment.
+- **Equivalence:** [EXCEPT compares distinct rows](https://learn.microsoft.com/sql/t-sql/language-elements/set-operators-except-and-intersect-transact-sql). Add row-count and duplicate-multiplicity checks, or prove a unique result key. String equality follows SQL comparison semantics; byte-sensitive output needs additional checks. Matching bucket counts, sums and checksums can still hide differences.
+- **Temp tables:** `GO` separates batches but does not keep `#temp` tables across a dropped session. Save any summaries you need explicitly in an authorized location, and rerun a lost session's temp-table work.
+- **Version:** the bundled diagnostics use SQL Server 2017+ features (`sys.query_store_wait_stats`, tempdb columns in runtime stats). SQL Server 2016 has Query Store but not every column or view used here. See [runtime-stat column applicability](https://learn.microsoft.com/sql/relational-databases/system-catalog-views/sys-query-store-runtime-stats-transact-sql) and [Query Store wait-stat support](https://learn.microsoft.com/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store).
+- **Before/after:** the monitoring template groups on last execution time. Intervals that overlap the deployment, and different workload mixes, can distort the comparison. Adapt it to comparable windows and report the measurement scope.
+
+A successful file or syntax check does not establish live SQL behavior or output equivalence.

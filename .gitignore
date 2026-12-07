@@ -1,0 +1,20 @@
+# Local connection details and personal agent notes
+CONNECTION.local.md
+CLAUDE.local.md
+*.local.md
+*.local.json
+.env
+.env.*
+!.env.example
+
+# Real plans, results and backups contain object names, query text and data from your environment
+plans/
+*.sqlplan
+*_result.txt
+backup/
+deploy_clean/
+defs/
+evidence/
+projects/
+__pycache__/
+*.pyc
