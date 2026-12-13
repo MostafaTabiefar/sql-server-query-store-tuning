@@ -8,7 +8,7 @@ Use this repository to diagnose SQL Server workloads and prepare output-equivale
 
 - Use [PLAYBOOK.md](PLAYBOOK.md) for the method. Read sections on demand: §3 plans, §4 anti-patterns, §5 validation, §6 deploy, §7 tooling.
 - The repository skill is `sql-server-query-tuning`, at [.agents/skills/](.agents/skills/sql-server-query-tuning/SKILL.md) (Codex) and [.claude/skills/](.claude/skills/sql-server-query-tuning/SKILL.md) (Claude Code). The two files are identical.
-- Read [docs/tool-limitations.md](docs/tool-limitations.md) before using the deploy or validation helpers.
+- Read [docs/tool-limitations.md](docs/tool-limitations.md) before using the deploy or validation helpers. For several candidates or repeated timings, follow [docs/validation-protocol.md](docs/validation-protocol.md).
 - If present, read `CONNECTION.local.md` for the intended environment. Its absence does not block offline analysis. Confirm missing server or database details only when a connection is needed. Never guess a production target.
 - In a chat without filesystem access, use the attached files. Ask for the smallest missing definition, metadata or plan needed to resolve the next uncertainty.
 

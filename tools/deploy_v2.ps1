@@ -11,7 +11,9 @@
        If the backup cannot be written, it aborts and nothing is altered.
     4. runs the ALTER
 
-  The database comes from the first "USE [db]" line of the file, unless -Database is given.
+  The database comes from the first "USE [db]" line of the file, unless -Database is given, and is
+  passed to sqlcmd with -d. Before connecting, the file is rejected if it contains sqlcmd directives
+  (:r, :connect, !!), SET PARSEONLY OFF, or anything other than exactly one ALTER PROCEDURE/VIEW.
   Windows authentication only.
 
 .EXAMPLE
@@ -51,10 +53,19 @@ if (-not $mo.Success) { throw 'could not find ALTER PROCEDURE/VIEW <schema>.<nam
 $obj = "$($mo.Groups[2].Value).$($mo.Groups[3].Value)"
 "target: $Database.$obj"
 
+# Guards before any connection. PARSEONLY is not a sandbox, and sqlcmd runs ':' and '!!' directives itself.
+$bad = @($kept | Where-Object { $_ -match '^\s*(:[A-Za-z!]|!!)' })
+if ($bad.Count) { throw "sqlcmd directive in file (not allowed): $($bad[0].Trim())" }
+$code = [regex]::Replace([regex]::Replace($text, '(?s)/\*.*?\*/', ''), '--[^\n]*', '')
+if ($code -match '(?i)SET\s+PARSEONLY\s+OFF') { throw 'file contains SET PARSEONLY OFF' }
+$nAlter = [regex]::Matches($code, '(?i)\bALTER\s+(PROCEDURE|PROC|VIEW)\b').Count
+$nCreate = [regex]::Matches($code, '(?i)\bCREATE\s+(OR\s+ALTER\s+)?(PROCEDURE|PROC|VIEW|FUNCTION|TRIGGER)\b').Count
+if ($nAlter -ne 1 -or $nCreate -ne 0) { throw "expected exactly one ALTER PROCEDURE/VIEW and no CREATE module (found ALTER=$nAlter, CREATE=$nCreate)" }
+
 # Parse-only syntax check. Nothing is executed.
 $po = Join-Path $outDir ('_parse_' + $name)
 [System.IO.File]::WriteAllText($po, "SET PARSEONLY ON;`r`nGO`r`n" + [System.IO.File]::ReadAllText($clean, [System.Text.Encoding]::UTF8), $utf8Bom)
-& $Sqlcmd -S $Server -E -C -l 60 -b -f 65001 -i $po
+& $Sqlcmd -S $Server -d $Database -E -C -l 60 -b -f 65001 -i $po
 if ($LASTEXITCODE -ne 0) { throw 'parse check failed' }
 Remove-Item $po
 'parse check: OK'
@@ -74,6 +85,6 @@ $alt = [regex]::Replace($def, 'CREATE\s+(OR\s+ALTER\s+)?(PROCEDURE|PROC|VIEW)', 
 [System.IO.File]::WriteAllText($bk, $hdr + $alt + "`r`nGO`r`n", $utf8Bom)
 "backup: $bk ($($def.Length) chars)"
 
-& $Sqlcmd -S $Server -E -C -l 60 -b -f 65001 -i $clean
+& $Sqlcmd -S $Server -d $Database -E -C -l 60 -b -f 65001 -i $clean
 if ($LASTEXITCODE -ne 0) { throw "ALTER failed (exit $LASTEXITCODE)" }
 'ALTER: OK'

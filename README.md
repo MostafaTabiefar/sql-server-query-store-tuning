@@ -16,15 +16,16 @@ The kit works by hand, and with any AI agent. The rules live in one file, [AGENT
 
 | Path | What it does |
 |---|---|
-| [PLAYBOOK.md](PLAYBOOK.md) | Workflow, how to read plans, 15 anti-patterns with fixes, validation and deploy rules, sqlcmd gotchas |
+| [PLAYBOOK.md](PLAYBOOK.md) | Workflow, how to read plans, 23 anti-patterns with fixes (memory grants, batch mode, parallel inserts, …), validation and deploy rules, sqlcmd gotchas |
 | `tools/qs_top_procs.sql` | Query Store: cost per procedure and per statement, with `plan_id`, for a `schema.name` pattern |
 | `tools/qs_query_runtime_waits.sql` | Query Store for ad-hoc queries (Tabular, Power Query, reports): runtime, wait categories, timeline |
 | `tools/export_plan.ps1` | Saves Query Store plans to `.sqlplan` files, without sqlcmd's 8000-character truncation |
 | `tools/plan_tree.py` | Prints a showplan as an indented operator tree with estimates, rows read, predicates, warnings, missing indexes, stats and actuals |
-| `tools/deploy_v2.ps1` | Strips `--OLD\|` review lines, parse-checks, writes a rollback script from the live definition, then ALTERs |
-| `templates/06_validate_old_vs_new.sql` | Old vs new using temp tables only, EXCEPT both ways |
+| `tools/deploy_v2.ps1` | Strips `--OLD\|` review lines, rejects unsafe or multi-object files, parse-checks, writes a rollback script from the live definition, then ALTERs |
+| `templates/06_validate_old_vs_new.sql` | Old vs new on temp tables: column shape, row counts, and a multiset compare (duplicates counted, strings as bytes) |
 | `templates/07_validate_bucketed_checksum.sql` | The same for huge results: per-bucket counts, sums and checksums |
 | `templates/09_check_after_deploy.sql` | Query Store before vs after a deploy |
+| [docs/validation-protocol.md](docs/validation-protocol.md) | Rules for larger efforts: three separate verdicts, result labels, censored timeouts, comparison contract, provenance |
 | [docs/tool-limitations.md](docs/tool-limitations.md) | What the helpers do *not* prove: DryRun connects to the server, EXCEPT ignores duplicates, version requirements |
 | [docs/references.md](docs/references.md) | Curated external references |
 | **For AI agents** | |
