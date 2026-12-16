@@ -1,6 +1,24 @@
+<div align="center">
+
 # SQL Server Query Store Tuning Kit
 
-A repeatable workflow, with tooling, for finding and fixing slow SQL Server stored procedures, views and ad-hoc queries:
+**Find slow SQL Server stored procedures, views and queries with Query Store, rewrite them with identical output, and deploy with a rollback script ready.**
+
+[![SQL Server](https://img.shields.io/badge/SQL%20Server-2017%2B-CC2927)](#requirements)
+[![Query Store](https://img.shields.io/badge/Query%20Store-T--SQL-0078D4)](https://learn.microsoft.com/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store)
+[![Python](https://img.shields.io/badge/Python-3.8%2B%2C%20no%20dependencies-3776AB?logo=python&logoColor=white)](#requirements)
+[![AGENTS.md](https://img.shields.io/badge/AGENTS.md-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20ChatGPT-6E56CF)](#use-it-with-an-ai-agent)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+**English** · [فارسی](README.fa.md)
+
+<img src="assets/social-preview.png" alt="SQL Server Query Store tuning kit: rank statements by total time, read the execution plan as a tree, validate the old and new output, then deploy with a rollback script" width="900">
+
+</div>
+
+---
+
+## How it works
 
 1. Pull the most expensive statements from **Query Store**.
 2. Export and read their **execution plans**.
@@ -8,7 +26,13 @@ A repeatable workflow, with tooling, for finding and fixing slow SQL Server stor
 4. **Prove** the output is identical: rows, duplicate counts, types, NULLs and collation.
 5. Deploy with an automatic rollback script.
 
-It grew out of tuning real ETL workloads, where output-identical rewrites with no new indexes took procedures from 117 s to 13 s, from 491 s to 0.4 s, and from 120 s to 12 s. The method is in [PLAYBOOK.md](PLAYBOOK.md).
+The method is in [PLAYBOOK.md](PLAYBOOK.md). It grew out of tuning real ETL workloads. Three procedures, with output-identical rewrites and no new indexes:
+
+| Before | After | Faster |
+|---:|---:|---:|
+| 491 s | 0.4 s | about 1,200× |
+| 120 s | 12 s | 10× |
+| 117 s | 13 s | 9× |
 
 The kit works by hand, and with any AI agent. The rules live in one file, [AGENTS.md](AGENTS.md), and one skill file serves both Claude Code and Codex.
 
@@ -91,3 +115,11 @@ All tools use Windows authentication and are read-only, except `deploy_v2.ps1` w
 - Indexes and statistics are proposals for the DBA, not part of the tuning change.
 - Tuning never changes the ETL design (full vs incremental, scheduling, view semantics).
 - Plans, definitions and results stay local; `.gitignore` excludes them, but it does not redact files.
+
+## Contributing
+
+Corrections and new anti-patterns are welcome. Open an issue or a pull request, and replace real object names, query text and data with synthetic ones first.
+
+## License
+
+Released under the [MIT License](LICENSE).
