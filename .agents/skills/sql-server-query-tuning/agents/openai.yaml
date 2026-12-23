@@ -1,0 +1,4 @@
+interface:
+  display_name: "SQL Server Query Tuning"
+  short_description: "Diagnose SQL cost and validate query rewrites"
+  default_prompt: "Use $sql-server-query-tuning to review this query and plan a rewrite validation that preserves duplicate rows."
