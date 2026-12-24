@@ -120,6 +120,14 @@ All tools use Windows authentication and are read-only, except `deploy_v2.ps1` w
 
 Corrections and new anti-patterns are welcome. Open an issue or a pull request, and replace real object names, query text and data with synthetic ones first.
 
+## Install the agent skill
+
+```bash
+npx skills add MostafaTabiefar/sql-server-query-store-tuning
+```
+
+This adds the skill to Claude Code, Codex, Cursor, Gemini CLI or another agent through the open [skills CLI](https://skills.sh). The skill uses this repository's tools and docs, so also clone the repository (`git clone https://github.com/MostafaTabiefar/sql-server-query-store-tuning`) and open your agent in that folder.
+
 ## License
 
 Released under the [MIT License](LICENSE).
